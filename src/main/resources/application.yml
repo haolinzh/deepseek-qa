@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: deepseek-qa
+  jackson:
+    default-property-inclusion: non_null   # 序列化时省略 null 字段（reasoning_effort 为空则不传）
+  http:
+    client:
+      connect-timeout: 10s    # 连接超时
+      read-timeout: 300s      # 读取超时（推理模型较慢，设 5 分钟，可调）
+
+server:
+  port: 8080
+
+deepseek:
+  # 必填，从环境变量读取，绝不硬编码、绝不提交
+  api-key: ${DEEPSEEK_API_KEY}          # 必填，从环境变量读取，绝不硬编码、绝不提交
+  base-url: https://api.deepseek.com
+  model: deepseek-flash          # 默认模型（或 deepseek-reasoner），可在请求中覆盖
+  temperature: 0.7                # 默认推理度（0~2），可在请求中覆盖
+  system-prompt: ""               # 默认系统提示词，可在请求中覆盖
+  max-retries: 3                  # 429/5xx 时的重试次数
+  reasoning-effort: ""            # 推理强度 low/medium/high（空 = 不传，用 API 默认）
+
+qa:
+  output-dir: output                 # 输出目录
+  max-concurrency: 20                 # 1 = 顺序执行；>1 = 并发
+  delay-ms: 0                         # 并发模式下置 0；顺序模式才需要（避限流）
+
+  text:                               # 纯文本：从 Excel 读问题列
+    input-file: input/test.xlsx
+    sheet-name: All_150
+    question-column: Question
+
+  image:                              # 文本+图片：统一提示词 + 图片文件夹
+    dir: input/test                   # 图片文件夹
+    prompt: "请你对图片中的医学报告，或者药盒图片进行解释，用医学报告或者药盒图上的语言"                        # 统一提示词（需自行填写）
